@@ -2,7 +2,7 @@
 template<typename T, T (*op)(T, T)>
 struct SparseTable {
     int n;
-    vector<vector<int>> spt;
+    vector<vector<T>> spt;
 
     SparseTable() = default;
     template<typename A>
