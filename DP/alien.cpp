@@ -7,7 +7,7 @@ pll check(ll penalty) {
 void solve() {
     bool minimize = 0;
     // range ans [L, R], binary search on range [-(R - L), R - L]
-    int l = 0, r = (ll)1e18, opt = -1;
+    ll l = 0, r = (ll)1e18, opt = -1;
     while (l <= r) {
         ll mid = (l + r) >> 1;
         pll cur = check(mid);

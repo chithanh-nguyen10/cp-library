@@ -48,7 +48,7 @@ struct LiChao {
     }
 
     void addLine(Line e) {addLine(1, 0, n - 1, e);}
-    void addSegment(int l, int r, Line e) {
+    void addSegment(ll l, ll r, Line e) {
         int ql = lower_bound(x.begin(), x.end(), l) - x.begin();
         int qr = upper_bound(x.begin(), x.end(), r) - x.begin() - 1;
         if (ql > qr) return;

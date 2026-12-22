@@ -20,7 +20,7 @@ struct FenwickTree {
 
     void init(int _n) {
         n = _n;
-        fen.resize(n + 5, T());
+        fen.assign(n + 5, T());
     }
 
     void update(int idx, T v) {
