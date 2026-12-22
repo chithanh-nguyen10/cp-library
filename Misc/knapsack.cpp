@@ -1,6 +1,10 @@
+// 0-indexed, all item weights must be positive.
+// S = sum of all item weights.
+// Time: O(n * log S + C * min(n, C, sqrt(S))).
+// Space: O(n + C).
 {
-    int n;
-    vector<int> initial_items(n);
+    int n; // REMEMBER TO SET THIS
+    vector<int> initial_items(n); // REMEMBER TO SET THIS
     map<int, vector<vector<int>>> objects;
 
     for (int i = 0; i < n; i++) {
@@ -17,7 +21,7 @@
         }
     }
 
-    int C; // desired size of knapsack
+    int C; // desired size of knapsack (REMEMBER TO SET THIS)
     vector<int> knapsack(C, -1);
     vector<vector<int>> indexes;
     vector<int> weight;
@@ -39,7 +43,7 @@
         }
     }
 
-    int sum; // some desired sum that the knapsack can create, knap[sum] != -1
+    int sum; // some desired sum that the knapsack can create, knap[sum] != -1, REMEMBER TO SET THIS
 
     map<int, bool> selected;
     while (sum > 0) {
