@@ -1,0 +1,19 @@
+BINOMIAL IDENTITIES
+1. C(n, k) = C(n, n-k).
+2. C(n, k) = C(n-1, k-1) + C(n-1, k).
+3. C(m+n, r) = Sum C(m, k) * C(n, r-k).
+4. C(n1+...+np, m) = Sum C(n1, k1) * ... * C(np, kp), where k1+...+kp = m.
+5. Sum[k=0..m] C(n+k, k) = C(n+m+1, m).
+6. Sum[i=k..n] C(i, k) = C(n+1, k+1).
+7. Sum[i=0..n] C(n, i)^2 = C(2n, n).
+8. Sum[i=0..n] C(n, i) = 2^n.
+9. Sum[i=1..n] i * C(n, i) = n * 2^(n-1).
+
+LABELED UNROOTED TREES
+1. Number of labeled trees on n vertices: n^(n-2).
+2. Number of ways to connect k existing trees of sizes n1, ..., nk into one tree:
+   n^(k-2) * n1 * n2 * ... * nk, where n = Sum ni.
+3. Number of labeled trees with prescribed degrees d1, ..., dn:
+   (n-2)! / ((d1-1)! * ... * (dn-1)!).
+4. Prufer code has length n-2.
+5. Frequency of vertex u in Prufer code = deg(u)-1.
