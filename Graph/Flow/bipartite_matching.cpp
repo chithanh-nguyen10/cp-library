@@ -142,3 +142,8 @@ struct BipartiteMatching {
 
     // Maximum Independent Set (MIS): Just take the vertices that not in MVC.
 };
+
+// Hall's Marriage Theorem:
+// - A matching saturating L exists iff |N(S)| >= |S| for every subset S of L.
+// - This implies MCBM = |L| - max(|S| - |N(S)|) over all subsets S of L.
+// - Equivalently, MCBM = min(|L| - |S| + |N(S)|) over all subsets S of L.
