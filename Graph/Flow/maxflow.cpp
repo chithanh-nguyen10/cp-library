@@ -1,87 +1,104 @@
-/*
-Name: Max Flow using Dinic
-Tested:
-- CSES 1694: https://cses.fi/problemset/task/1694
-- CSES 1695: https://cses.fi/problemset/submit/1695/
-- https://judge.yosupo.jp/problem/bipartitematching
-*/
+// 1-indexed vertices, 0-indexed edge IDs
+// MaxFlow<ll> mf(n); addEdge(u, v, cap) returns the edge ID.
+// For undirected edges, call addEdge() in both directions.
+// maxFlow(s, t) returns additional flow; minCut(s, t) returns cut edges.
+// edges[id].flow stores current flow; id ^ 1 is the reverse edge ID.
+// Complexity: O(n^2*m), but actually O(1).
+template<typename T>
+struct MaxFlow {
+    const T INF = numeric_limits<T>::max() / 2;
+    struct Edge {
+        int u, v;
+        T cap, flow;
+    };
 
-// Indexed from 1, directed
-// Usage:
-// DinicFlow flow(n);
-// Add edge u->v with capacity c: flow.addEdge(u, v, c)
-// Result = flow.maxflow(s, t)
-struct DinicFlow{
-    static const long long INF = (long long)1e18 + 7;
     int n, m;
-    vector<int> dist, head, work, point, nxt;
-    vector<long long> flow, capa;
- 
-    DinicFlow (int _n) : n(_n), m(0), dist(n + 5, 0), head(n + 5, -1), work(n + 5, 0) {
- 
+    vector<int> layer, ptr;
+    vector<vector<int>> adj;
+    vector<Edge> edges;
+
+    MaxFlow(int _n) : n(_n), m(0), layer(n + 5), ptr(n + 5), adj(n + 5) {}
+
+    int addEdge(int u, int v, T cap) {
+        adj[u].push_back(m);
+        edges.push_back({u, v, cap, 0});
+        adj[v].push_back(m + 1);
+        edges.push_back({v, u, 0, 0});
+        m += 2;
+        return m - 2;
     }
 
-    // Returns the id of the edge
-    int addEdge(int u, int v, int cap) {
-        int ret = m;
-        point.push_back(v); capa.push_back(cap); flow.push_back(0);
-        nxt.push_back(head[u]); head[u] = m++; 
-        point.push_back(u); capa.push_back(0); flow.push_back(0);
-        nxt.push_back(head[v]); head[v] = m++; 
-        return ret;
-    }
- 
     bool bfs(int s, int t) {
-        queue<int> q;
-        for (int i = 1; i <= n; ++i) dist[i] = -1;
-        dist[s] = 0; q.push(s);
-        
-        while (!q.empty()) {
-            int u = q.front(); q.pop();
-            for (int i = head[u]; i >= 0; i = nxt[i])
-                if (flow[i] < capa[i] && dist[point[i]] < 0) {
-                    dist[point[i]] = dist[u] + 1;
-                    q.push(point[i]);
-                }
-        }
- 
-        return dist[t] >= 0;
-    }
- 
-    long long dfs(int s, int t, long long f) {
-        if (s == t) return f;
-        for (int &i = work[s]; i >= 0; i = nxt[i]) {
-            if (flow[i] < capa[i] && dist[point[i]] == dist[s] + 1) {
-                long long d = dfs(point[i], t, min(f, capa[i] - flow[i]));
-                if (d > 0) {
-                    flow[i] += d;
-                    flow[i ^ 1] -= d;
-                    return d;
-                }
+        fill(layer.begin(), layer.end(), -1);
+        layer[s] = 0; queue<int> qu;
+        qu.push(s);
+
+        while (!qu.empty()) {
+            int u = qu.front(); qu.pop();
+            for (int eid : adj[u]) {
+                int v = edges[eid].v;
+                T cap = edges[eid].cap, flow = edges[eid].flow;
+                if (layer[v] != -1 || flow >= cap) continue;
+                layer[v] = layer[u] + 1;
+                qu.push(v);
             }
         }
- 
+
+        return layer[t] != -1;
+    }
+
+    T dfs(int s, int t, T push) {
+        if (s == t) return push;
+        for (int &i = ptr[s]; i < (int)adj[s].size(); ++i) {
+            int eid = adj[s][i];
+            int v = edges[eid].v;
+            T cap = edges[eid].cap, flow = edges[eid].flow;
+            if (layer[v] != layer[s] + 1 || flow >= cap) continue;
+            T newPush = dfs(v, t, min(push, cap - flow));
+            if (newPush > 0) {
+                edges[eid].flow += newPush;
+                edges[eid ^ 1].flow -= newPush;
+                return newPush;
+            }
+        }
         return 0;
     }
- 
-    long long maxflow(int s, int t) {
-        long long res = 0;
+
+    T maxFlow(int s, int t) {
+        if (s == t) return 0;
+        T res = 0;
         while (bfs(s, t)) {
-            for (int i = 1; i <= n; ++i) work[i] = head[i];
-            while (true) {
-                int d = dfs(s, t, INF);
-                if (d == 0) break;
-                res += d;
+            fill(ptr.begin(), ptr.end(), 0);
+            while (1) {
+                T newFlow = dfs(s, t, INF);
+                if (newFlow > 0) res += newFlow;
+                else break;
             }
         }
- 
         return res;
     }
 
-    // Get flow of the edge id
-    int getFlow(int id) const {return flow[id];}
+    vector<pair<int, int>> minCut(int s, int t) {
+        vector<pair<int, int>> ans;
+        maxFlow(s, t);
+        vector<bool> vis(n + 5, 0);
+        vis[s] = 1; queue<int> qu;
+        qu.push(s);
+        while (!qu.empty()) {
+            int u = qu.front(); qu.pop();
+            for (int eid : adj[u]) {
+                int v = edges[eid].v;
+                T cap = edges[eid].cap, flow = edges[eid].flow;
+                if (vis[v] || flow >= cap) continue;
+                vis[v] = 1;
+                qu.push(v);
+            }
+        }
+        for (int eid = 0; eid < m; eid += 2) {
+            int u = edges[eid].u, v = edges[eid].v;
+            if (vis[u] && !vis[v]) ans.push_back({u, v});
+        }
 
-    // For min-cut trace
-    // A min-cut edge from a visited to an unvisited vertex.
-    bool visited(int u) const {return dist[u] >= 0;}
+        return ans;
+    }
 };
