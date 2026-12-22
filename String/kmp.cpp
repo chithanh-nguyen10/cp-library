@@ -1,25 +1,27 @@
-// Prefix function: the length of longest prefix which is also suffix
+// 1-indexed string, lowercase 'a' - 'z'
+// pi[i]: longest proper prefix of s[1..i] which is also a suffix
+// aut[i][c]: next matched prefix length after appending char('a' + c)
+// Time complexity: O(26 * n)
 
-vector<int> prefix_function(string &s) {
-    int n = (int)s.size();
-    vector<int> pi(n);
-    for (int i = 1, j = 0; i < n; ++i) {
-        while (j > 0 && s[i] != s[j]) j = pi[j - 1];
-        if (s[i] == s[j]) ++j;
-        pi[i] = j;
+const int MAXN = (int)2e5 + 5;
+int n, pi[MAXN], aut[MAXN][26];
+string s;
+
+void init() {
+    cin >> s;
+    n = SZ(s); s = ' ' + s;
+
+    for (int i = 2; i <= n; ++i) {
+        int j = pi[i - 1];
+        while (j > 0 && s[j + 1] != s[i]) j = pi[j];
+        pi[i] = j + (s[j + 1] == s[i]);
     }
 
-    return pi;
+    for (int i = 0; i <= n; ++i) {
+        for (int c = 0; c < 26; ++c) {
+            if (i < n && s[i + 1] == c + 'a') aut[i][c] = i + 1;
+            else if (i == 0) aut[i][c] = 0;
+            else aut[i][c] = aut[pi[i]][c];
+        }
+    }
 }
-
-// Example usage: List all positions at which the string t occurs in the string s
-// Tested: https://oj.vnoi.info/problem/substr
-/*
-string s, t; cin >> s >> t;
-int n = (int)s.size(), m = (int)t.size();
-string concat = t + "#" + s;
-vector<int> pi = prefix_function(concat);
-
-for (int i = m + 1; i <= n + m; ++i)
-    if (pi[i] == m) cout << i - 2 * m + 1 << ' ';
-*/
