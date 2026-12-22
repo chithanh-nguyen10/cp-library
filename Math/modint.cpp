@@ -10,9 +10,7 @@ struct Modint{
         return mod;
     }
 
-    static void setMod(int64_t m) {
-        mod = m;
-    }
+    static void setMod(int64_t m) {mod = m;}
 
     Modint() : v(0) {}
     Modint(int64_t _v) {
